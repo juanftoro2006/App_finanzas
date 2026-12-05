@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registrar movimiento — Finanzas personales</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  <div class="contenedor">
+    <header class="cabecera">
+      <h1>Registrar movimiento</h1>
+      <p class="subtitulo">Ingresos y gastos</p>
+    </header>
+
+    {% if error %}
+      <div class="alerta">{{ error }}</div>
+    {% endif %}
+
+    <section class="tarjeta">
+      <h2>Nuevo registro</h2>
+      <form method="POST" action="/registrar">
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" name="tipo" required>
+            <option value="" {% if tipo == "" %}selected{% endif %}>-- Seleccione --</option>
+            <option value="ingreso" {% if tipo == "ingreso" %}selected{% endif %}>Ingreso</option>
+            <option value="gasto" {% if tipo == "gasto" %}selected{% endif %}>Gasto</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha" name="fecha" value="{{ fecha or '' }}" required>
+        </div>
+
+        <div class="campo">
+          <label for="descripcion">Descripción</label>
+          <input type="text" id="descripcion" name="descripcion" value="{{ descripcion or '' }}" placeholder="Ej. Sueldo, almuerzo, arriendo" required>
+        </div>
+
+        <div class="campo">
+          <label for="monto">Valor</label>
+          <input type="number" id="monto" name="monto" step="0.01" min="0" required>
+        </div>
+
+        <div class="campo categoria" id="campo-categoria">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" name="categoria">
+            <option value="esenciales" {% if categoria == "esenciales" %}selected{% endif %}>Esenciales</option>
+            <option value="disfrute" {% if categoria == "disfrute" %}selected{% endif %}>Disfrute</option>
+            <option value="ahorro e inversión" {% if categoria == "ahorro e inversión" %}selected{% endif %}>Ahorro e inversión</option>
+            <option value="imprevistos" {% if categoria == "imprevistos" %}selected{% endif %}>Imprevistos</option>
+          </select>
+        </div>
+
+        <button type="submit" class="boton">Guardar</button>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Movimientos guardados</h2>
+      {% if movimientos %}
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Valor</th>
+                <th>Categoría</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in movimientos %}
+              <tr>
+                <td>{{ m.fecha }}</td>
+                <td>{{ m.tipo }}</td>
+                <td>{{ m.descripcion }}</td>
+                <td class="valor">{{ m.monto }}</td>
+                <td>{{ m.categoria or '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="vacio">No hay movimientos registrados todavía.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <script>
+    const tipoSelect = document.getElementById('tipo');
+    const campoCategoria = document.getElementById('campo-categoria');
+
+    function actualizarCategoria() {
+      if (tipoSelect.value === 'gasto') {
+        campoCategoria.style.display = '';
+      } else {
+        campoCategoria.style.display = 'none';
+      }
+    }
+
+    tipoSelect.addEventListener('change', actualizarCategoria);
+    actualizarCategoria();
+  </script>
+</body>
+</html>
