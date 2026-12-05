@@ -110,6 +110,12 @@ body {
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
 }
 
+.ayuda {
+  font-size: 13px;
+  color: var(--texto-suave);
+  margin-top: 6px;
+}
+
 .boton {
   display: inline-flex;
   align-items: center;

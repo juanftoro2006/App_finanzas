@@ -14,15 +14,15 @@
     </header>
 
     {% if error %}
-      <div class="alerta">{{ error }}</div>
+      <div class="alerta" role="alert">{{ error }}</div>
     {% endif %}
 
     <section class="tarjeta">
       <h2>Nuevo registro</h2>
-      <form method="POST" action="/registrar">
+      <form method="POST" action="/registrar" novalidate>
         <div class="campo">
           <label for="tipo">Tipo</label>
-          <select id="tipo" name="tipo" required>
+          <select id="tipo" name="tipo">
             <option value="" {% if tipo == "" %}selected{% endif %}>-- Seleccione --</option>
             <option value="ingreso" {% if tipo == "ingreso" %}selected{% endif %}>Ingreso</option>
             <option value="gasto" {% if tipo == "gasto" %}selected{% endif %}>Gasto</option>
@@ -31,20 +31,20 @@
 
         <div class="campo">
           <label for="fecha">Fecha</label>
-          <input type="date" id="fecha" name="fecha" value="{{ fecha or '' }}" required>
+          <input type="date" id="fecha" name="fecha" value="{{ fecha or '' }}">
         </div>
 
         <div class="campo">
           <label for="descripcion">Descripción</label>
-          <input type="text" id="descripcion" name="descripcion" value="{{ descripcion or '' }}" placeholder="Ej. Sueldo, almuerzo, arriendo" required>
+          <input type="text" id="descripcion" name="descripcion" value="{{ descripcion or '' }}" placeholder="Ej. Sueldo, almuerzo, arriendo">
         </div>
 
         <div class="campo">
           <label for="monto">Valor</label>
-          <input type="number" id="monto" name="monto" step="0.01" min="0" required>
+          <input type="number" id="monto" name="monto" step="0.01" inputmode="decimal" value="{{ monto or '' }}" placeholder="Ej. 12000">
         </div>
 
-        <div class="campo categoria" id="campo-categoria">
+        <div class="campo">
           <label for="categoria">Categoría</label>
           <select id="categoria" name="categoria">
             <option value="esenciales" {% if categoria == "esenciales" %}selected{% endif %}>Esenciales</option>
@@ -52,6 +52,7 @@
             <option value="ahorro e inversión" {% if categoria == "ahorro e inversión" %}selected{% endif %}>Ahorro e inversión</option>
             <option value="imprevistos" {% if categoria == "imprevistos" %}selected{% endif %}>Imprevistos</option>
           </select>
+          <p class="ayuda">La categoría aplica a los gastos. Los ingresos no llevan categoría.</p>
         </div>
 
         <button type="submit" class="boton">Guardar</button>
@@ -78,7 +79,7 @@
                 <td>{{ m.fecha }}</td>
                 <td>{{ m.tipo }}</td>
                 <td>{{ m.descripcion }}</td>
-                <td class="valor">{{ m.monto }}</td>
+                <td class="valor">{{ m.monto|pesos }}</td>
                 <td>{{ m.categoria or '—' }}</td>
               </tr>
               {% endfor %}
@@ -90,21 +91,5 @@
       {% endif %}
     </section>
   </div>
-
-  <script>
-    const tipoSelect = document.getElementById('tipo');
-    const campoCategoria = document.getElementById('campo-categoria');
-
-    function actualizarCategoria() {
-      if (tipoSelect.value === 'gasto') {
-        campoCategoria.style.display = '';
-      } else {
-        campoCategoria.style.display = 'none';
-      }
-    }
-
-    tipoSelect.addEventListener('change', actualizarCategoria);
-    actualizarCategoria();
-  </script>
 </body>
 </html>
